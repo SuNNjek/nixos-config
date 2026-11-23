@@ -154,6 +154,11 @@
 
         services = {
           cliphist.enable = true;
+
+          xembed-sni-proxy = {
+            enable = true;
+            package = pkgs.xembed-sni-proxy;
+          };
         };
 
         wayland.windowManager.hyprland.settings.source = [
