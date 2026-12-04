@@ -96,6 +96,7 @@ in
               services = {
                 greetd = {
                   settings = lib.mkForce {
+                    terminal.vt = 1;
                     default_session = {
                       command = "${lib.getExe gamescopeSession}";
                       user = "robin";
