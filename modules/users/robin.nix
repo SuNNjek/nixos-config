@@ -24,6 +24,7 @@
       { config, ... }:
       {
         home = {
+          # https://bsky.app/profile/did:plc:43ey5nriinynnee56k2tvild/post/3lobsiqxf5c2q
           file.".face".source = ./buizel.png;
           shell.enableZshIntegration = true;
         };
