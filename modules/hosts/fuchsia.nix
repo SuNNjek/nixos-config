@@ -66,23 +66,23 @@ in
     users.robin = { };
 
     specialisations.steamos = {
-      includes = sharedAspects ++ (with den.aspects; [
+      includes = (with den.aspects; [
         gaming._.boot-into-steam
 
-        ({ host, ... }: {
-          nixos = { lib, ... }: {
-            # HACK: Add unfree option because specialisation doesn't include it yet(?)
-            options.unfree.packages = lib.mkOption {
-              type = lib.types.listOf lib.types.str;
-              defaultText = lib.literalExpression "[ ]";
-              default = [ ];
-            };
+        # ({ host, ... }: {
+        #   nixos = { lib, ... }: {
+        #     # HACK: Add unfree option because specialisation doesn't include it yet(?)
+        #     options.unfree.packages = lib.mkOption {
+        #       type = lib.types.listOf lib.types.str;
+        #       defaultText = lib.literalExpression "[ ]";
+        #       default = [ ];
+        #     };
 
-            config = {
-              nixpkgs.config.allowUnfree = true;
-            };
-          };
-        })
+        #     config = {
+        #       nixpkgs.config.allowUnfree = true;
+        #     };
+        #   };
+        # })
 
         ({ host, ... }: {
           nixos =
@@ -93,21 +93,9 @@ in
               '';
             in
             {
-              # programs.uwsm = {
-              #   enable = true;
-              #   waylandCompositors = {
-              #     gamescope = {
-              #       prettyName = "Gamescope";
-              #       comment = "Gamescope managed by UWSM";
-              #       binPath = "${lib.getExe gamescopeSession}";
-              #     };
-              #   };
-              # };
-
               services = {
                 greetd = {
-                  enable = true;
-                  settings = {
+                  settings = lib.mkForce {
                     default_session = {
                       command = "${lib.getExe gamescopeSession}";
                       user = "robin";
@@ -119,7 +107,7 @@ in
         })
       ]);
 
-      inheritParentConfig = false;
+      inheritParentConfig = true;
     };
   };
 
