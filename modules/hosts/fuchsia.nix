@@ -77,6 +77,10 @@ in
               defaultText = lib.literalExpression "[ ]";
               default = [ ];
             };
+
+            config = {
+              nixpkgs.config.allowUnfree = true;
+            };
           };
         })
 
