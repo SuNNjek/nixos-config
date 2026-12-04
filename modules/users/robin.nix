@@ -7,14 +7,13 @@
       (with den.batteries; [
         define-user
         primary-user
+
         (user-shell "zsh")
         (initial-password "changeMe")
       ])
 
       # Aspects
       (with den.aspects; [
-        dux._.greeter-user
-
         fastfetch
         vesktop
         gpg
@@ -70,6 +69,14 @@
               key = "068C46171236B7AD"; # Needs to be imported
             };
           };
+        };
+      };
+
+      provides = {
+        to-hosts = {
+          includes = [
+            den.aspects.dux._.greeter-user
+          ];
         };
       };
   };

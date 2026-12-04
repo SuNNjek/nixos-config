@@ -13,6 +13,7 @@ in
     (with den.batteries; [
       hostname
       host-aspects
+      mutual-provider
     ])
     ++ (with den.aspects; [
       overlays
