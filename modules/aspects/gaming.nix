@@ -91,5 +91,21 @@ in
           "${steamAutostart}/share/applications/steam.desktop"
         ];
       };
+
+    provides = {
+      boot-into-steam = {
+        nixos =
+          { ... }:
+          {
+            programs.steam = {
+              gamescopeSession = {
+                enable = true;
+
+                steamArgs = [ "-tenfoot" "-steamos3" ];
+              };
+            };
+          };
+      };
+    };
   };
 }

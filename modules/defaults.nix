@@ -3,6 +3,10 @@ let
   stateVersion = "25.05";
 in
 {
+  den.schema.host.includes = [
+    den.batteries.specialisations
+  ];
+
   # enable hm by default
   den.schema.user = {
     classes = lib.mkDefault [ "homeManager" ];
