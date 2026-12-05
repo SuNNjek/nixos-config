@@ -93,19 +93,31 @@ in
       };
 
     provides = {
-      boot-into-steam = {
-        nixos =
-          { ... }:
-          {
-            programs.steam = {
-              gamescopeSession = {
-                enable = true;
-
-                steamArgs = [ "-tenfoot" "-steamos3" ];
+      boot-into-steam =
+        userName:
+        { host, ... }:
+        {
+          nixos =
+            { lib, pkgs, ... }:
+            let
+              gamescopeSession = pkgs.writeShellScriptBin "gamescope-session" ''
+                gamescope --steam -- steam -tenfoot -steamos3 -pipewire-dmabuf
+              '';
+            in
+            {
+              services = {
+                greetd = {
+                  settings = lib.mkForce {
+                    terminal.vt = 1;
+                    default_session = {
+                      command = "${lib.getExe gamescopeSession}";
+                      user = userName;
+                    };
+                  };
+                };
               };
             };
-          };
-      };
+        };
     };
   };
 }
