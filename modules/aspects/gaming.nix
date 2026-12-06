@@ -100,6 +100,10 @@ in
           nixos =
             { lib, pkgs, ... }:
             let
+              sessionSelect = pkgs.writeShellScriptBin "steamos-session-select" ''
+                steam -shutdown
+              '';
+
               gamescopeSession = pkgs.writeShellScriptBin "gamescope-session" ''
                 export STEAM_ENABLE_VOLUME_HANDLER=1
                 export STEAM_ENABLE_CEC=1
@@ -108,25 +112,41 @@ in
                 gamescope --steam -- steam -tenfoot -steamos3 -pipewire-dmabuf &>/dev/null
                 systemctl --user stop steam-gamescope-session.target
               '';
+
+              gamescopeSessionFile =
+                (pkgs.writeTextDir "share/wayland-sessions/steam.desktop" ''
+                  [Desktop Entry]
+                  Name=Steam
+                  Comment=A digital distribution platform
+                  Exec=${lib.getExe gamescopeSession}
+                  Type=Application
+                '').overrideAttrs
+                  (_: {
+                    passthru.providedSessions = [ "steam" ];
+                  });
             in
             {
-              services = {
-                greetd = {
-                  settings = lib.mkForce {
-                    terminal.vt = 1;
-                    default_session = {
-                      command = "${lib.getExe gamescopeSession}";
-                      user = userName;
-                    };
-                  };
-                };
-              };
+              environment.systemPackages = [ sessionSelect ];
 
               systemd.user.targets.steam-gamescope-session = {
                 description = "Steam (gamescope) session";
                 bindsTo = ["graphical-session.target"];
                 wants = ["graphical-session-pre.target"];
                 after = ["graphical-session-pre.target"];
+              };
+
+              services.displayManager = {
+                sessionPackages = [ gamescopeSessionFile ];
+
+                defaultSession = "steam";
+                autoLogin = {
+                  enable = true;
+                  user = userName;
+                };
+
+                gdm = {
+                  enable = true;
+                };
               };
             };
         };

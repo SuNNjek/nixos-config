@@ -27,6 +27,7 @@
       niri._.dux
       kanshi._.pc
       dux
+      dux._.greeter
       howdy
 
       matugen._.openrgb

@@ -9,14 +9,6 @@
   den.hosts.x86_64-linux.fuchsia = {
     rootDrive = "/dev/nvme0n1";
     users.robin = { };
-
-    specialisations.steamos = {
-      includes = (with den.aspects; [
-        (gaming._.boot-into-steam "robin")
-      ]);
-
-      inheritParentConfig = true;
-    };
   };
 
   den.aspects.fuchsia = {
@@ -36,6 +28,7 @@
       niri._.dux
       dux
       gaming
+      (gaming._.boot-into-steam "robin")
 
       matugen._.openrgb    
 
@@ -74,10 +67,6 @@
       hardware = {
         bluetooth.enable = true;
       };
-
-      boot.loader.limine.extraConfig = ''
-        remember_last_entry: yes
-      '';
 
       fileSystems = {
         "/mnt/extra" = {
