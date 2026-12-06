@@ -1,4 +1,4 @@
-{ lib, den, ... }:
+{ den, ... }:
 let
   addUserToGamemodeGroup = { host, user, ... }: {
     nixos.users.users.${user.userName}.extraGroups = [
@@ -101,7 +101,12 @@ in
             { lib, pkgs, ... }:
             let
               gamescopeSession = pkgs.writeShellScriptBin "gamescope-session" ''
-                gamescope --steam -- steam -tenfoot -steamos3 -pipewire-dmabuf
+                export STEAM_ENABLE_VOLUME_HANDLER=1
+                export STEAM_ENABLE_CEC=1
+
+                systemctl --user start steam-gamescope-session.target
+                gamescope --steam -- steam -tenfoot -steamos3 -pipewire-dmabuf &>/dev/null
+                systemctl --user stop steam-gamescope-session.target
               '';
             in
             {
@@ -115,6 +120,13 @@ in
                     };
                   };
                 };
+              };
+
+              systemd.user.targets.steam-gamescope-session = {
+                description = "Steam (gamescope) session";
+                bindsTo = ["graphical-session.target"];
+                wants = ["graphical-session-pre.target"];
+                after = ["graphical-session-pre.target"];
               };
             };
         };
