@@ -109,7 +109,7 @@ in
                 export STEAM_ENABLE_CEC=1
 
                 systemctl --user start steam-gamescope-session.target
-                gamescope --steam -- steam -tenfoot -steamos3 -pipewire-dmabuf &>/dev/null
+                gamescope --mangoapp --steam -- steam -tenfoot -steamos3 -pipewire-dmabuf &>/dev/null
                 systemctl --user stop steam-gamescope-session.target
               '';
 
@@ -135,17 +135,19 @@ in
                 after = ["graphical-session-pre.target"];
               };
 
-              services.displayManager = {
-                sessionPackages = [ gamescopeSessionFile ];
+              services = {
+                xserver.enable = true;
 
-                defaultSession = "steam";
-                autoLogin = {
-                  enable = true;
-                  user = userName;
-                };
+                displayManager = {
+                  sessionPackages = [ gamescopeSessionFile ];
 
-                gdm = {
-                  enable = true;
+                  defaultSession = "steam";
+                  autoLogin = {
+                    enable = true;
+                    user = userName;
+                  };
+
+                  sddm.enable = true;
                 };
               };
             };
