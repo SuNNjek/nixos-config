@@ -117,35 +117,20 @@ in
               gamescopeSessionFile =
                 (pkgs.writeTextDir "share/wayland-sessions/steam.desktop" ''
                   [Desktop Entry]
-                  Name=Steam
-                  Comment=A digital distribution platform
+                  Name=Steam Big Picture
+                  Comment=Steam Big Picture user session
                   Exec=${lib.getExe gamescopeSession}
                   Type=Application
                 '').overrideAttrs
                   (_: {
                     passthru.providedSessions = [ "steam" ];
                   });
-
-              niriConfig = pkgs.writeText "niri-config.kdl" ''
-                input {
-                  touchpad {
-                    tap
-                    natural-scroll
-                  }
-                }
-
-                hotkey-overlay {
-                  skip-at-startup
-                }
-
-                cursor {
-                  xcursor-theme "Bibata-Modern-Ice"
-                  xcursor-size 24
-                }
-              '';
             in
             {
               environment.systemPackages = [ sessionSelect ];
+              services.displayManager.sessionPackages = [
+                gamescopeSessionFile
+              ];
 
               systemd.user.targets.steam-gamescope-session = {
                 description = "Steam (gamescope) session";
@@ -154,49 +139,14 @@ in
                 after = ["graphical-session-pre.target"];
               };
 
-              systemd.services.display-manager.environment = {
-                QT_IM_MODULE = "qtvirtualkeyboard";
-              };
-
-              services = {
-                displayManager = {
-                  sessionPackages = [ gamescopeSessionFile ];
-
-                  defaultSession = "steam";
-                  autoLogin = {
-                    enable = true;
+              services.greetd = {
+                settings = {
+                  initial_session = {
                     user = userName;
-                  };
-
-                  sddm = {
-                    enable = true;
-                    wayland.enable = true;
-
-                    extraPackages = with pkgs.kdePackages; [
-                      qtvirtualkeyboard
-                    ];
-
-                    settings = {
-                      General = {
-                        InputMethod = "qtvirtualkeyboard";
-                      };
-
-                      Theme = {
-                        CursorTheme = "Bibata-Modern-Ice";
-                        CursorSize = 24;
-                        EnableAvatars = true;
-                      };
-
-                      Wayland.CompositorCommand = "${lib.getExe pkgs.niri} -c ${niriConfig}";
-
-                      X11 = {
-                        CursorTheme = "Bibata-Modern-Ice";
-                        CursorSize = 24;
-                      };
-                    };
+                    command = lib.getExe gamescopeSession;
                   };
                 };
-              };
+              };           
             };
 
           homeManager =

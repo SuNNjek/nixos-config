@@ -27,6 +27,8 @@
       niri
       niri._.dux
       dux
+      dux._.greeter
+
       gaming
       (gaming._.boot-into-steam "robin")
 
@@ -38,21 +40,7 @@
 
     nixos =
       { pkgs, ... }:
-      let        
-        sddm-astronaut = (pkgs.sddm-astronaut.override {
-          embeddedTheme = "astronaut";
-          themeConfig = {
-            HeaderTextColor = "#d7fda9";
-            Background = "Backgrounds/fuchsia-background.jpg";
-          };
-        }).overrideAttrs (oldAttrs: {
-          installPhase = oldAttrs.installPhase + ''
-            chmod u+w $out/share/sddm/themes/sddm-astronaut-theme/Backgrounds/
-            cp ${./fuchsia-background.jpg} \
-              $out/share/sddm/themes/sddm-astronaut-theme/Backgrounds/fuchsia-background.jpg
-          '';
-        });
-      in {
+      {
         imports = with inputs.nixos-hardware.nixosModules; [
           common-cpu-intel
           common-pc
@@ -95,17 +83,8 @@
           };
         };
 
-        environment.systemPackages = [ sddm-astronaut ];
-
         services = {
           hardware.openrgb.enable = true;
-
-          displayManager.sddm = {
-            theme = "sddm-astronaut-theme";
-            extraPackages = with pkgs.kdePackages; [
-              qtmultimedia
-            ];
-          };
         };
       };
   };
