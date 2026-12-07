@@ -107,6 +107,7 @@ in
               gamescopeSession = pkgs.writeShellScriptBin "gamescope-session" ''
                 export STEAM_ENABLE_VOLUME_HANDLER=1
                 export STEAM_ENABLE_CEC=1
+                export GAMESCOPE_NVIDIA_GBM_SCANOUT=1
 
                 systemctl --user start steam-gamescope-session.target
                 gamescope --mangoapp --steam -- steam -tenfoot -steamos3 -pipewire-dmabuf &>/dev/null
@@ -124,6 +125,24 @@ in
                   (_: {
                     passthru.providedSessions = [ "steam" ];
                   });
+
+              niriConfig = pkgs.writeText "niri-config.kdl" ''
+                input {
+                  touchpad {
+                    tap
+                    natural-scroll
+                  }
+                }
+
+                hotkey-overlay {
+                  skip-at-startup
+                }
+
+                cursor {
+                  xcursor-theme "Bibata-Modern-Ice"
+                  xcursor-size 24
+                }
+              '';
             in
             {
               environment.systemPackages = [ sessionSelect ];
@@ -135,9 +154,11 @@ in
                 after = ["graphical-session-pre.target"];
               };
 
-              services = {
-                xserver.enable = true;
+              systemd.services.display-manager.environment = {
+                QT_IM_MODULE = "qtvirtualkeyboard";
+              };
 
+              services = {
                 displayManager = {
                   sessionPackages = [ gamescopeSessionFile ];
 
@@ -147,9 +168,41 @@ in
                     user = userName;
                   };
 
-                  sddm.enable = true;
+                  sddm = {
+                    enable = true;
+                    wayland.enable = true;
+
+                    extraPackages = with pkgs.kdePackages; [
+                      qtvirtualkeyboard
+                    ];
+
+                    settings = {
+                      General = {
+                        InputMethod = "qtvirtualkeyboard";
+                      };
+
+                      Theme = {
+                        CursorTheme = "Bibata-Modern-Ice";
+                        CursorSize = 24;
+                        EnableAvatars = true;
+                      };
+
+                      Wayland.CompositorCommand = "${lib.getExe pkgs.niri} -c ${niriConfig}";
+
+                      X11 = {
+                        CursorTheme = "Bibata-Modern-Ice";
+                        CursorSize = 24;
+                      };
+                    };
+                  };
                 };
               };
+            };
+
+          homeManager =
+            { lib, ... }:
+            {
+              programs.mangohud.enableSessionWide = lib.mkForce false;
             };
         };
     };
