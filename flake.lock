@@ -61,13 +61,13 @@
       "locked": {
         "lastModified": 1796241694,
         "narHash": "sha256-AShOpvtpN9K0AfevWIlV6yjnL6Nb2tUsp4gjPVqs6t8=",
-        "owner": "vic",
+        "owner": "denful",
         "repo": "flake-file",
         "rev": "14e9d8273253aaa23477b3b2ac039db6922f307a",
         "type": "github"
       },
       "original": {
-        "owner": "vic",
+        "owner": "denful",
         "repo": "flake-file",
         "type": "github"
       }

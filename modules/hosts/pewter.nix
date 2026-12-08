@@ -32,6 +32,7 @@
       niri._.dux
       kanshi._.laptop
       dux
+      dux._.greeter
 
       development
       podman

@@ -1,4 +1,4 @@
-{ lib, den, ... }:
+{ den, ... }:
 let
   addUserToGamemodeGroup = { host, user, ... }: {
     nixos.users.users.${user.userName}.extraGroups = [
@@ -25,8 +25,11 @@ in
       { pkgs, ... }:
       {
         programs = {
-          gamescope.enable = true;
           gamemode.enable = true;
+          gamescope = {
+            enable = true;
+            capSysNice = true;
+          };
 
           steam = {
             enable = true;
@@ -91,5 +94,88 @@ in
           "${steamAutostart}/share/applications/steam.desktop"
         ];
       };
+
+    provides = {
+      steam-session =
+        { host }:
+        {
+          nixos =
+            { config, lib, pkgs, ... }:
+            let
+              steamos-session-select = pkgs.writeShellScriptBin "steamos-session-select" ''
+                steam -shutdown
+              '';
+
+              gamescopeSession =
+                let
+                  env = {
+                    STEAM_ENABLE_VOLUME_HANDLER = "1";
+                    STEAM_ENABLE_CEC = "1";
+                  } // (lib.optionalAttrs config.hardware.nvidia.enabled {
+                    GAMESCOPE_NVIDIA_GBM_SCANOUT = "1";
+                  });
+
+                  exports = lib.pipe env [
+                    (lib.mapAttrsToList (n: v: "export ${n}=${v}"))
+                    lib.concatLines
+                  ];
+
+                  args = [ "--steam" "--mangoapp" "--rt" ];
+                  steamArgs = [ "-tenfoot" "-steamos3" "-pipewire-dmabuf" ];
+                in
+                  pkgs.writeShellScriptBin "gamescope-session" ''
+                    ${exports}
+
+                    gamescope ${lib.concatStringsSep " " args} -- steam ${lib.concatStringsSep " " steamArgs} &>/dev/null
+                  '';
+
+              steamDesktopEntry = pkgs.writeTextFile {
+                name = "steam";
+                text = ''
+                  [Desktop Entry]
+                  Name=Steam
+                  Comment=Start Steam Big Picture
+                  Exec=gamescope-session
+                  Type=Application
+                '';
+                destination = "/share/wayland-sessions/steam.desktop";
+                derivationArgs = {
+                  passthru.providedSessions = [ "steam" ];
+                };
+              };
+            in
+            {
+              environment.systemPackages = [
+                gamescopeSession
+                steamDesktopEntry
+                steamos-session-select
+              ];
+
+              services.displayManager.sessionPackages = [
+                steamDesktopEntry
+              ];
+
+              security.rtkit.enable = true;
+            };
+        };
+
+      boot-into-steam =
+        userName:
+        { host, ... }:
+        {
+          nixos =
+            { ... }:
+            {
+              services.greetd = {
+                settings = {
+                  initial_session = {
+                    user = userName;
+                    command = "gamescope-session";
+                  };
+                };
+              };
+            };
+        };
+    };
   };
 }

@@ -9,7 +9,9 @@
           # Should be enough and doesn't spam the boot menu
           maxGenerations = 5;
 
-          extraConfig = "quiet: yes";
+          extraConfig = ''
+            quiet: yes
+          '';
         };
 
         environment.systemPackages = with pkgs; [

@@ -27,44 +27,62 @@
       niri
       niri._.dux
       dux
+      dux._.greeter
+
+      gaming
+      gaming._.steam-session
+      (gaming._.boot-into-steam "robin")
 
       matugen._.openrgb
 
       development
-      gaming
-
       image-editing
     ];
 
-    nixos = { ... }: {
-      imports = with inputs.nixos-hardware.nixosModules; [
-        common-cpu-intel
-        common-pc
-        common-pc-ssd
-      ];
-
-      boot = {
-        extraModulePackages = [ ];
-        kernelModules = [
-          "kvm-intel"
+    nixos =
+      { ... }:
+      {
+        imports = with inputs.nixos-hardware.nixosModules; [
+          common-cpu-intel
+          common-pc
+          common-pc-ssd
         ];
 
-        initrd = {
-          availableKernelModules = [
-            "xhci_pci"
-            "nvme"
-            "usb_storage"
-            "sd_mod"
+        boot = {
+          extraModulePackages = [ ];
+          kernelModules = [
+            "kvm-intel"
           ];
-          kernelModules = [ ];
+
+          initrd = {
+            availableKernelModules = [
+              "xhci_pci"
+              "nvme"
+              "usb_storage"
+              "sd_mod"
+            ];
+            kernelModules = [ ];
+          };
+        };
+
+        hardware = {
+          bluetooth.enable = true;
+        };
+
+        fileSystems = {
+          "/mnt/extra" = {
+            device = "/dev/disk/by-uuid/58bc4d88-9382-4c9c-acd2-fcb00719c2c9";
+            fsType = "btrfs";
+            options = [
+              "compress=zstd"
+              "noatime"
+            ];
+          };
+        };
+
+        services = {
+          hardware.openrgb.enable = true;
         };
       };
-
-      hardware = {
-        bluetooth.enable = true;
-      };
-
-      services.hardware.openrgb.enable = true;
-    };
   };
 }
