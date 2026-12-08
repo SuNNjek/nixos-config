@@ -121,7 +121,7 @@ in
                       lib.concatLines
                     ];
 
-                    args = [ "--steam" "--mangoapp" ];
+                    args = [ "--steam" "--mangoapp" "--expose-wayland" ];
                     steamArgs = [ "-tenfoot" "-steamos3" "-pipewire-dmabuf" ];
                   in
                     pkgs.writeShellScriptBin "gamescope-session" ''
