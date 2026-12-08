@@ -25,8 +25,11 @@ in
       { pkgs, ... }:
       {
         programs = {
-          gamescope.enable = true;
           gamemode.enable = true;
+          gamescope = {
+            enable = true;
+            capSysNice = true;
+          };
 
           steam = {
             enable = true;
@@ -117,7 +120,7 @@ in
                     lib.concatLines
                   ];
 
-                  args = [ "--steam" "--mangoapp" "--expose-wayland" ];
+                  args = [ "--steam" "--mangoapp" "--rt" ];
                   steamArgs = [ "-tenfoot" "-steamos3" "-pipewire-dmabuf" ];
                 in
                   pkgs.writeShellScriptBin "gamescope-session" ''
@@ -151,6 +154,8 @@ in
               services.displayManager.sessionPackages = [
                 steamDesktopEntry
               ];
+
+              security.rtkit.enable = true;
             };
         };
 
