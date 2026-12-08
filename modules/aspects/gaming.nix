@@ -123,7 +123,7 @@ in
                   pkgs.writeShellScriptBin "gamescope-session" ''
                     ${exports}
 
-                    gamescope ${lib.concatStringsSep " " args} -- steam ${lib.concatStringsSep " " steamArgs}
+                    gamescope ${lib.concatStringsSep " " args} -- steam ${lib.concatStringsSep " " steamArgs} &>/dev/null
                   '';
 
               steamDesktopEntry = pkgs.writeTextFile {
