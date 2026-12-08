@@ -130,7 +130,7 @@ in
                       gamescope ${lib.concatStringsSep " " args} -- steam ${lib.concatStringsSep " " steamArgs} &
                       GAMESCOPE_PID=$1
 
-                      WAYLAND_DISPLAY=gamescope-0 uwsm finalize
+                      FINALIZED="I'm here" WAYLAND_DISPLAY=gamescope-0 uwsm finalize
                       wait $GAMESCOPE_PID
                     '';
 
