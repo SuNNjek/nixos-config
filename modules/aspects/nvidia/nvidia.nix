@@ -8,9 +8,16 @@
       ])
     ];
 
-    nixos = { config, ... }:
+    nixos = { config, pkgs, lib, ... }:
       let
         nvidia = config.boot.kernelPackages.nvidiaPackages.stable;
+
+        inherit (lib)
+          pipe
+          readDir
+          filterAttrs
+          mapAttrsToList
+        ;
       in {
         imports = with inputs.nixos-hardware.nixosModules; [
           common-gpu-nvidia-nonprime
@@ -28,14 +35,23 @@
 
           moduleParams.nvidia.NVreg_RegistryDwords = "RMDisableNoncontigAlloc=1";
 
+          # Patch driver to fix flickering in gamescope
           package = nvidia // {
             open = nvidia.open.overrideAttrs (old: {
               patches = (old.patches or []) ++ [
-                ./nvidia-open-noncontig-alloc.patch
+                ./patches/nvidia/nvidia-open-noncontig-alloc.patch
               ];
             });
           };
         };
+
+        # Also patch gamescope itself
+        programs.gamescope.package = pkgs.gamescope.overrideAttrs (old: {
+          patches = (old.patches or []) ++ (pipe (readDir ./patches/gamescope) [
+            (filterAttrs (n: v: v == "regular"))
+            (mapAttrsToList (n: v: ./patches/gamescope/${n}))
+          ]);
+        });
       };
   };
 }

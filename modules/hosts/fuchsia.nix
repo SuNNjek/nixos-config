@@ -1,4 +1,4 @@
-{ self, inputs, den, ... }:
+{ inputs, den, ... }:
 {
   #
   # "A historic village that has become new."
@@ -33,23 +33,19 @@
       gaming._.steam-session
       (gaming._.boot-into-steam "robin")
 
-      matugen._.openrgb    
+      matugen._.openrgb
 
       development
       image-editing
     ];
 
     nixos =
-      { pkgs, ... }:
+      { ... }:
       {
         imports = with inputs.nixos-hardware.nixosModules; [
           common-cpu-intel
           common-pc
           common-pc-ssd
-        ];
-
-        nixpkgs.overlays = [
-          self.overlays.gamescope
         ];
 
         boot = {
