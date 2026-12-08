@@ -22,16 +22,16 @@
     },
     "den": {
       "locked": {
-        "lastModified": 1796365728,
-        "narHash": "sha256-bItapoocj/Jhi3Z4nFjt1ocg65bFcGy7a2gbmqedtHE=",
+        "lastModified": 1794889876,
+        "narHash": "sha256-4RqSFoccwakuCWob78d28kUOjuHdhT1TVETLNaX8NdA=",
         "owner": "denful",
         "repo": "den",
-        "rev": "fb3596c511b55063e21f35ade63e67ece876566e",
+        "rev": "12b2146708a7bc96f26604ae6dd4fd1d0c0d4691",
         "type": "github"
       },
       "original": {
         "owner": "denful",
-        "ref": "feat/specialisations-battery",
+        "ref": "v0.20.0",
         "repo": "den",
         "type": "github"
       }
