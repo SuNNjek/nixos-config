@@ -30,6 +30,7 @@
       dux._.greeter
 
       gaming
+      gaming._.steam-session
       (gaming._.boot-into-steam "robin")
 
       matugen._.openrgb    

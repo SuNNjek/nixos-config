@@ -5,6 +5,8 @@ let
       "gamemode"
     ];
   };
+
+  startSteamUwsm = "uwsm start -e -D Steam steam.desktop";
 in
 {
   den.aspects.gaming = {
@@ -93,66 +95,74 @@ in
       };
 
     provides = {
+      steam-session =
+        { host }:
+        {
+          nixos =
+            { config, lib, pkgs, ... }:
+            let
+              steamos-session-select = pkgs.writeShellScriptBin "steamos-session-select" ''
+                steam -shutdown
+              '';
+
+              uwsmDesktopEntry = pkgs.writeTextFile {
+                name = "steam-uwsm";
+                text = ''
+                  [Desktop Entry]
+                  Name=Steam (UWSM)
+                  Comment=A digital distribution platform
+                  Exec=${startSteamUwsm}
+                  Type=Application
+                '';
+                destination = "/share/wayland-sessions/steam-uwsm.desktop";
+                derivationArgs = {
+                  passthru.providedSessions = [ "steam-uwsm" ];
+                };
+              };
+            in
+            {
+              environment.systemPackages = [
+                uwsmDesktopEntry
+                steamos-session-select
+              ];
+
+              services.displayManager.sessionPackages = [ uwsmDesktopEntry ];
+
+              programs = {
+                uwsm.enable = true;
+
+                steam.gamescopeSession = {
+                  enable = true;
+
+                  args = [ "--mangoapp" "--steam" ];
+                  steamArgs = [ "-tenfoot" "-steamos3" "-pipewire-dmabuf" ];
+
+                  env = {
+                    STEAM_ENABLE_VOLUME_HANDLER = "1";
+                    STEAM_ENABLE_CEC = "1";
+                  } // (lib.optionalAttrs config.hardware.nvidia.enabled {
+                    GAMESCOPE_NVIDIA_GBM_SCANOUT = "1";
+                  });
+                };
+              };
+            };
+        };
+
       boot-into-steam =
         userName:
         { host, ... }:
         {
           nixos =
-            { lib, pkgs, ... }:
-            let
-              sessionSelect = pkgs.writeShellScriptBin "steamos-session-select" ''
-                steam -shutdown
-              '';
-
-              gamescopeSession = pkgs.writeShellScriptBin "gamescope-session" ''
-                export STEAM_ENABLE_VOLUME_HANDLER=1
-                export STEAM_ENABLE_CEC=1
-                export GAMESCOPE_NVIDIA_GBM_SCANOUT=1
-
-                systemctl --user start steam-gamescope-session.target
-                gamescope --mangoapp --steam -- steam -tenfoot -steamos3 -pipewire-dmabuf &>/dev/null
-                systemctl --user stop steam-gamescope-session.target
-              '';
-
-              gamescopeSessionFile =
-                (pkgs.writeTextDir "share/wayland-sessions/steam.desktop" ''
-                  [Desktop Entry]
-                  Name=Steam Big Picture
-                  Comment=Steam Big Picture user session
-                  Exec=${lib.getExe gamescopeSession}
-                  Type=Application
-                '').overrideAttrs
-                  (_: {
-                    passthru.providedSessions = [ "steam" ];
-                  });
-            in
+            { ... }:
             {
-              environment.systemPackages = [ sessionSelect ];
-              services.displayManager.sessionPackages = [
-                gamescopeSessionFile
-              ];
-
-              systemd.user.targets.steam-gamescope-session = {
-                description = "Steam (gamescope) session";
-                bindsTo = ["graphical-session.target"];
-                wants = ["graphical-session-pre.target"];
-                after = ["graphical-session-pre.target"];
-              };
-
               services.greetd = {
                 settings = {
                   initial_session = {
                     user = userName;
-                    command = lib.getExe gamescopeSession;
+                    command = startSteamUwsm;
                   };
                 };
-              };           
-            };
-
-          homeManager =
-            { lib, ... }:
-            {
-              programs.mangohud.enableSessionWide = lib.mkForce false;
+              };
             };
         };
     };

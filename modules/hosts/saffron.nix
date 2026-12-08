@@ -35,6 +35,7 @@
       development
       podman
       gaming
+      gaming._.steam-session
 
       video-editing
       video-editing._.recording
