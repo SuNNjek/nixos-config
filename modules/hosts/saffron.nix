@@ -84,6 +84,11 @@
       };
 
       services.hardware.openrgb.enable = true;
+
+      # Use main monitor
+      programs.steam.gamescopeSession.args = [
+        "-O DP-7"
+      ];
     };
 
     homeManager = { pkgs, ... }: {

@@ -108,20 +108,12 @@ in
 
               gamescopeSession =
                 let
-                  env = {
-                    STEAM_ENABLE_VOLUME_HANDLER = "1";
-                    STEAM_ENABLE_CEC = "1";
-                  } // (lib.optionalAttrs config.hardware.nvidia.enabled {
-                    GAMESCOPE_NVIDIA_GBM_SCANOUT = "1";
-                  });
+                  inherit (config.programs.steam.gamescopeSession) env args steamArgs;
 
                   exports = lib.pipe env [
                     (lib.mapAttrsToList (n: v: "export ${n}=${v}"))
                     lib.concatLines
                   ];
-
-                  args = [ "--steam" "--mangoapp" "--rt" ];
-                  steamArgs = [ "-tenfoot" "-steamos3" "-pipewire-dmabuf" ];
                 in
                   pkgs.writeShellScriptBin "gamescope-session" ''
                     ${exports}
@@ -156,6 +148,19 @@ in
               ];
 
               security.rtkit.enable = true;
+
+              # Used to configure the custom session, so deliberately not enabled
+              programs.steam.gamescopeSession = {
+                args = [ "--steam" "--mangoapp" "--rt" ];
+                steamArgs = [ "-tenfoot" "-steamos3" "-pipewire-dmabuf" ];
+
+                env = {
+                  STEAM_ENABLE_VOLUME_HANDLER = "1";
+                  STEAM_ENABLE_CEC = "1";
+                } // (lib.optionalAttrs config.hardware.nvidia.enabled {
+                  GAMESCOPE_NVIDIA_GBM_SCANOUT = "1";
+                });
+              };
             };
         };
 
