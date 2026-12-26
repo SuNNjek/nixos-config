@@ -27,7 +27,10 @@
       url = "github:InioX/matugen-themes";
       flake = false;
     };
-    nixos-hardware.url = "github:NixOS/nixos-hardware";
+    nixos-hardware = {
+      url = "github:NixOS/nixos-hardware";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nixpkgs.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
     rotate-plugin = {
       url = "github:SuNNjek/rotate-plugin";
