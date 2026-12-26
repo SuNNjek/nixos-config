@@ -1,0 +1,98 @@
+{ den, ... }:
+let
+  addUserToGamemodeGroup = { host, user, ... }: {
+    nixos.users.users.${user.userName}.extraGroups = [
+      "gamemode"
+    ];
+  };
+in
+{
+  den.aspects.gaming = {
+    includes = [
+      (den.batteries.unfree [
+        "steam"
+        "steam-unwrapped"
+        "lsfg-vk"
+        "lsfg-vk-ui"
+      ])
+
+      addUserToGamemodeGroup
+
+      den.aspects.matugen._.steam
+    ];
+
+    nixos =
+      { pkgs, ... }:
+      {
+        programs = {
+          gamemode.enable = true;
+          gamescope = {
+            enable = true;
+            capSysNice = true;
+          };
+
+          steam = {
+            enable = true;
+            protontricks.enable = true;
+
+            # Enable wayland by default on proton (only for steam though)
+            package = pkgs.steam.override (prev: {
+              extraEnv = (prev.extraEnv or { }) // {
+                PROTON_ENABLE_WAYLAND = 1;
+              };
+            });
+
+            extraCompatPackages = with pkgs; [
+              proton-ge-bin
+            ];
+
+            # Open ports for some functionality in the firewall
+            remotePlay.openFirewall = true;
+            localNetworkGameTransfers.openFirewall = true;
+          };
+        };
+
+        services.udev.packages = with pkgs; [
+          steam-devices-udev-rules
+        ];
+      };
+
+    homeManager =
+      { pkgs, ... }:
+      let
+        steamAutostart = pkgs.makeDesktopItem {
+          name = "steam";
+          desktopName = "Steam";
+          exec = "steam -nochatui -nofriendsui -silent";
+        };
+      in
+      {
+        home.packages = with pkgs; [
+          protonup-rs
+          prismlauncher
+
+          lsfg-vk
+          lsfg-vk-ui
+
+          (faugus-launcher.override {
+            lsfgSupport = true;
+          })
+        ];
+
+        programs.mangohud = {
+          enable = true;
+          enableSessionWide = true;
+
+          settings = {
+            no_display = true;
+            wine = true;
+            display_server = true;
+          };
+        };
+
+        xdg.autostart.entries = [
+          "${steamAutostart}/share/applications/steam.desktop"
+        ];
+      };
+  };
+}
