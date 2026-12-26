@@ -46,12 +46,18 @@
         };
 
         # Also patch gamescope itself
-        programs.gamescope.package = pkgs.gamescope.overrideAttrs (old: {
-          patches = (old.patches or []) ++ (pipe (readDir ./patches/gamescope) [
-            (filterAttrs (n: v: v == "regular"))
-            (mapAttrsToList (n: v: ./patches/gamescope/${n}))
-          ]);
-        });
+        programs.gamescope = {
+          env = {
+            GAMESCOPE_NVIDIA_GBM_SCANOUT = "1";
+          };
+
+          package = pkgs.gamescope.overrideAttrs (old: {
+            patches = (old.patches or []) ++ (pipe (readDir ./patches/gamescope) [
+              (filterAttrs (n: v: v == "regular"))
+              (mapAttrsToList (n: v: ./patches/gamescope/${n}))
+            ]);
+          });
+        };
       };
   };
 }
