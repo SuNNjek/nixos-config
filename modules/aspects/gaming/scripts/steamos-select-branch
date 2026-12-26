@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+
+case "$1" in
+	"-c")
+		# Always return main for the current branch
+		echo "main"
+		;;
+	
+	"-l")
+		# Only list main for available branches
+		echo "main"
+		;;
+
+	*)
+		;;
+esac
