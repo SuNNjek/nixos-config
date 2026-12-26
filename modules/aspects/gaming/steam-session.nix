@@ -17,15 +17,11 @@
               let
                 inherit (config.programs.steam.gamescopeSession) env args steamArgs;
 
-                exports = lib.pipe env [
-                  (lib.mapAttrsToList (n: v: "export ${n}=${v}"))
-                  lib.concatLines
-                ];
+                setenvs = lib.concatMapAttrsStringSep " " (n: v: "-E ${n}=${v}") env;
               in
                 pkgs.writeShellScriptBin "gamescope-session" ''
-                  ${exports}
-
-                  gamescope ${lib.concatStringsSep " " args} -- steam ${lib.concatStringsSep " " steamArgs} &>/dev/null
+                  systemd-run --user --collect --quiet --wait --unit=gamescope-session ${setenvs} \
+                    gamescope ${lib.concatStringsSep " " args} -- steam ${lib.concatStringsSep " " steamArgs}
                 '';
 
             steamDesktopEntry = pkgs.writeTextFile {
@@ -64,9 +60,10 @@
               env = {
                 STEAM_ENABLE_VOLUME_HANDLER = "1";
                 STEAM_ENABLE_CEC = "1";
-              } // (lib.optionalAttrs config.hardware.nvidia.enabled {
-                GAMESCOPE_NVIDIA_GBM_SCANOUT = "1";
-              });
+
+                QT_IM_MODULE = "steam";
+                GTK_IM_MODULE = "Steam";
+              };
             };
           };
       };
